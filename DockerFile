@@ -1,0 +1,26 @@
+FROM golang:1.23-alpine AS builder
+
+WORKDIR /app
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+
+RUN go build -o kelaskuy ./cmd/server
+
+FROM alpine:latest
+
+WORKDIR /app
+
+RUN apk --no-cache add ca-certificates
+
+COPY --from=builder /app/kelaskuy .
+COPY --from=builder /app/web ./web
+
+ENV PORT=7860
+ENV GIN_MODE=release
+
+EXPOSE 7860
+
+CMD ["./kelaskuy"]

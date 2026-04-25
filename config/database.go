@@ -12,12 +12,6 @@ import (
 	"gorm.io/gorm/logger"
 )
 
-// InitDatabase membuka koneksi database.
-// Local development:
-// - Jika DATABASE_URL kosong, pakai SQLite.
-//
-// Production/Render:
-// - Jika DATABASE_URL ada, pakai PostgreSQL Neon.
 func InitDatabase() (*gorm.DB, error) {
 	var db *gorm.DB
 	var err error
