@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: kelaskuy
+    runtime: go
+    plan: free
+    buildCommand: go build -o app ./cmd/server
+    startCommand: ./app
+    envVars:
+      - key: GIN_MODE
+        value: release
+      - key: DATABASE_URL
+        sync: false

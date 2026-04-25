@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>KelasKuy! Aplikasi Jadwal</title>
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234F46E5'/%3E%3Ctext x='50' y='62' font-size='48' text-anchor='middle' fill='white' font-family='Arial'%3EK%3C/text%3E%3C/svg%3E">
+
+    <!-- Google Fonts: Funnel Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            900: '#064e3b',
+                            800: '#065f46'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Funnel Display"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="/web/style.css">
+</head>
+
+<body class="text-slate-100 flex h-screen overflow-hidden selection:bg-emerald-500/30">
+
+    <!-- TOAST -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[80] flex flex-col gap-2"></div>
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="hidden md:flex flex-col w-64 glass-card m-4 p-6 justify-between z-10 shrink-0">
+        <div>
+            <div class="flex items-center gap-3 mb-10">
+                <div class="p-2 bg-emerald-500/20 rounded-xl">
+                    <i class="ph ph-calendar-check text-2xl text-indigo-600"></i>
+                </div>
+
+                <div>
+                    <div>
+                        <h1 class="font-bold text-lg leading-tight text-balance">KelasKuy!</h1>
+                        <p class="text-xs text-slate-500">Aplikasi Jadwal</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="flex flex-col gap-2">
+                <button onclick="app.switchTab('dashboard')" class="nav-btn active flex items-center gap-3 w-full p-3 rounded-xl transition-all" data-tab="dashboard">
+                    <i class="ph ph-squares-four text-xl"></i>
+                    Dashboard
+                </button>
+
+                <button onclick="app.switchTab('schedules')" class="nav-btn flex items-center gap-3 w-full p-3 rounded-xl transition-all" data-tab="schedules">
+                    <i class="ph ph-list-dashes text-xl"></i>
+                    Jadwal Kuliah
+                </button>
+
+                <button onclick="app.switchTab('conflicts')" class="nav-btn flex items-center gap-3 w-full p-3 rounded-xl transition-all" data-tab="conflicts">
+                    <i class="ph ph-warning-circle text-xl"></i>
+                    Deteksi Bentrok
+                </button>
+            </nav>
+        </div>
+
+        <div class="text-xs text-center text-emerald-200/40">
+            &copy; 2026 kasming
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col h-full overflow-y-auto overflow-x-hidden relative scroll-smooth pb-20 md:pb-0 px-4 md:px-8 pt-6 md:pt-8 z-0" id="main-scroll">
+
+        <!-- DASHBOARD VIEW -->
+<section id="view-dashboard" class="view-section active space-y-6">
+
+    <!-- PROFILE HEADER -->
+    <div id="profile-box" class="glass-card p-5 md:p-6 flex items-center justify-between gap-4 relative overflow-hidden">
+        <div class="flex items-center gap-4 z-10">
+            <div id="profile-avatar-container" class="relative group cursor-pointer" onclick="app.openProfileModal()">
+                <!-- Injected by JS -->
+            </div>
+
+            <div>
+                <h2 class="text-2xl md:text-3xl font-bold" id="profile-greeting">
+                    Halo, Mahasiswa! 👋
+                </h2>
+
+                <p class="text-slate-500 text-sm md:text-base" id="profile-subtitle">
+                    Lengkapi profile kamu agar dashboard lebih personal.
+                </p>
+            </div>
+        </div>
+
+        <button onclick="app.openProfileModal()" id="btn-edit-profile" class="hidden md:flex bg-white/10 hover:bg-white/20 border border-white/20 text-white px-4 py-2 rounded-xl items-center gap-2 transition-all z-10">
+            <i class="ph ph-user-circle-plus text-xl"></i>
+            <span id="btn-edit-text">Lengkapi Profile</span>
+        </button>
+    </div>
+
+    <!-- DASHBOARD METRICS -->
+    <div id="dash-metrics" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+        <!-- Injected by JS -->
+    </div>
+
+    <!-- DASHBOARD EXTREMES -->
+    <div id="dash-extremes" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Injected by JS -->
+    </div>
+
+    <!-- TODAY SCHEDULE DASHBOARD -->
+    <div id="today-schedule-section" class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        <!-- Injected by JS -->
+    </div>
+
+</section>
+
+        <!-- SCHEDULES VIEW -->
+        <section id="view-schedules" class="view-section space-y-6 hidden">
+            <header class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-bold">Daftar Jadwal</h2>
+                    <p class="text-emerald-100/70">Kelola jadwal kuliah mingguanmu.</p>
+                </div>
+
+                <div class="flex gap-3">
+                <button onclick="app.openImportKSMModal()" class="flex bg-blue-500 hover:bg-blue-600 text-white px-5 py-2.5 rounded-xl items-center gap-2 transition-all shadow-lg shadow-blue-900/20">
+                    <i class="ph ph-file-pdf text-xl"></i>
+                    Import KSM
+                </button>
+
+                <button onclick="app.openModal()" class="hidden md:flex bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2.5 rounded-xl items-center gap-2 transition-all shadow-lg shadow-emerald-900/20">
+                    <i class="ph ph-plus-circle text-xl"></i>
+                    Tambah Jadwal
+                </button>
+            </div>
+            </header>
+
+            <div class="glass-card p-4 flex flex-col md:flex-row gap-3">
+                <div class="relative flex-1">
+                    <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-emerald-200/50"></i>
+                    <input type="text" id="search-input" placeholder="Cari mata kuliah..." class="w-full bg-emerald-900/30 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 focus:outline-none focus:border-emerald-400/50 transition-colors">
+                </div>
+
+                <select id="filter-day" class="bg-emerald-900/30 border border-white/10 rounded-xl py-2.5 px-4 focus:outline-none focus:border-emerald-400/50 transition-colors appearance-none">
+                    <option value="">Semua Hari</option>
+                    <option value="Senin">Senin</option>
+                    <option value="Selasa">Selasa</option>
+                    <option value="Rabu">Rabu</option>
+                    <option value="Kamis">Kamis</option>
+                    <option value="Jumat">Jumat</option>
+                    <option value="Sabtu">Sabtu</option>
+                    <option value="Minggu">Minggu</option>
+                </select>
+
+                <select id="sort-select" class="bg-emerald-900/30 border border-white/10 rounded-xl py-2.5 px-4 focus:outline-none focus:border-emerald-400/50 transition-colors appearance-none">
+                    <option value="default">Urutan Default</option>
+                    <option value="day_time">Urut Hari & Jam</option>
+                </select>
+            </div>
+
+            <div id="schedule-list-container" class="w-full">
+                <!-- Injected by JS -->
+            </div>
+        </section>
+
+        <!-- CONFLICTS VIEW -->
+        <section id="view-conflicts" class="view-section space-y-6 hidden">
+            <header>
+                <h2 class="text-2xl md:text-3xl font-bold text-red-400">Deteksi Bentrok</h2>
+                <p class="text-emerald-100/70">Menganalisis jadwal yang bertabrakan di waktu yang sama.</p>
+            </header>
+
+            <div id="conflicts-container" class="space-y-4">
+                <!-- Injected by JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="md:hidden fixed bottom-4 left-4 right-4 glass-card p-2 flex justify-around items-center z-40 rounded-2xl">
+        <button onclick="app.switchTab('dashboard')" class="nav-btn active flex flex-col items-center p-2 rounded-xl text-emerald-100/50 w-16" data-tab="dashboard">
+            <i class="ph ph-squares-four text-2xl mb-1"></i>
+            <span class="text-[10px] font-medium">Dash</span>
+        </button>
+
+        <button onclick="app.switchTab('schedules')" class="nav-btn flex flex-col items-center p-2 rounded-xl text-emerald-100/50 w-16" data-tab="schedules">
+            <i class="ph ph-list-dashes text-2xl mb-1"></i>
+            <span class="text-[10px] font-medium">Jadwal</span>
+        </button>
+
+        <button onclick="app.switchTab('conflicts')" class="nav-btn flex flex-col items-center p-2 rounded-xl text-emerald-100/50 w-16" data-tab="conflicts">
+            <i class="ph ph-warning-circle text-2xl mb-1"></i>
+            <span class="text-[10px] font-medium">Bentrok</span>
+        </button>
+    </nav>
+
+    <!-- MOBILE FAB -->
+    <button id="mobile-fab" onclick="app.openModal()" class="md:hidden fixed bottom-24 right-4 bg-emerald-500 hover:bg-emerald-400 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg shadow-emerald-900/40 z-40 transition-transform hidden">
+        <i class="ph ph-plus text-2xl"></i>
+    </button>
+
+    <!-- MODAL FORM JADWAL -->
+    <div id="form-modal" class="fixed inset-0 z-50 hidden opacity-0 transition-opacity duration-300">
+        <div class="absolute inset-0 bg-emerald-950/80 backdrop-blur-sm" onclick="app.closeModal()"></div>
+
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-lg glass-card p-6 md:p-8 max-h-[90vh] overflow-y-auto transform scale-95 transition-transform duration-300" id="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold" id="modal-title">Tambah Jadwal</h3>
+                <button onclick="app.closeModal()" class="text-emerald-200/50 hover:text-white transition-colors">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <form id="schedule-form" onsubmit="app.submitForm(event)" class="space-y-4">
+                <input type="hidden" id="form-id">
+
+                <div>
+                    <label class="block text-sm font-medium text-emerald-100/70 mb-1">Mata Kuliah *</label>
+                    <input type="text" id="form-course" required class="w-full bg-emerald-900/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-emerald-400">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-emerald-100/70 mb-1">Dosen</label>
+                        <input type="text" id="form-lecturer" class="w-full bg-emerald-900/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-emerald-400">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-emerald-100/70 mb-1">Ruangan</label>
+                        <input type="text" id="form-room" class="w-full bg-emerald-900/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-emerald-400">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-emerald-100/70 mb-1">Hari *</label>
+                        <select id="form-day" required class="w-full bg-emerald-900/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-emerald-400 appearance-none text-white">
+                            <option value="" disabled selected>Pilih...</option>
+                            <option value="Senin">Senin</option>
+                            <option value="Selasa">Selasa</option>
+                            <option value="Rabu">Rabu</option>
+                            <option value="Kamis">Kamis</option>
+                            <option value="Jumat">Jumat</option>
+                            <option value="Sabtu">Sabtu</option>
+                            <option value="Minggu">Minggu</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-emerald-100/70 mb-1">SKS *</label>
+                        <input type="number" id="form-credit" min="1" max="6" required class="w-full bg-emerald-900/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-emerald-400">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-emerald-100/70 mb-1">Jam Mulai *</label>
+                        <input type="time" id="form-start" required class="w-full bg-emerald-900/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-emerald-400 css-time-icon">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-emerald-100/70 mb-1">Jam Selesai *</label>
+                        <input type="time" id="form-end" required class="w-full bg-emerald-900/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-emerald-400 css-time-icon">
+                    </div>
+                </div>
+
+                <div class="pt-4 flex gap-3">
+                    <button type="button" onclick="app.closeModal()" class="flex-1 px-4 py-2.5 rounded-xl border border-white/10 hover:bg-white/5 transition-colors">
+                        Batal
+                    </button>
+
+                    <button type="submit" id="form-submit-btn" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-medium transition-all shadow-lg shadow-emerald-500/20 flex justify-center items-center gap-2">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CONFIRM DELETE MODAL -->
+    <div id="confirm-modal" class="fixed inset-0 z-[70] hidden opacity-0 transition-opacity duration-200">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-sm glass-card p-6 text-center transform scale-95 transition-transform duration-200" id="confirm-content">
+            <div class="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mx-auto mb-4 border border-red-500/30">
+                <i class="ph ph-trash text-3xl text-red-400"></i>
+            </div>
+
+            <h3 class="text-xl font-bold mb-2">Hapus Jadwal?</h3>
+            <p class="text-emerald-100/70 text-sm mb-6">Tindakan ini tidak dapat dibatalkan.</p>
+
+            <div class="flex gap-3">
+                <button onclick="app.closeConfirm()" class="flex-1 px-4 py-2.5 rounded-xl border border-white/10 hover:bg-white/5 transition-colors">
+                    Batal
+                </button>
+
+                <button id="confirm-btn" class="flex-1 px-4 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-medium transition-colors">
+                    Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PROFILE MODAL -->
+    <div id="profile-modal" class="fixed inset-0 z-[60] hidden opacity-0 transition-opacity duration-300">
+        <div class="absolute inset-0 bg-emerald-950/80 backdrop-blur-sm" onclick="app.closeProfileModal()"></div>
+
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-md glass-card p-6 max-h-[90vh] overflow-y-auto transform scale-95 transition-transform duration-300" id="profile-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">Profile Mahasiswa</h3>
+
+                <button onclick="app.closeProfileModal()" class="text-emerald-200/50 hover:text-white transition-colors">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <div class="flex flex-col items-center mb-6 gap-3">
+                <div id="modal-avatar-preview" class="w-24 h-24 rounded-full bg-emerald-800 flex items-center justify-center text-3xl font-bold shadow-lg overflow-hidden border-4 border-emerald-500/30">
+                    <!-- Preview -->
+                </div>
+
+                <div class="flex gap-2">
+                    <label class="cursor-pointer bg-emerald-500/20 hover:bg-emerald-500/40 text-emerald-300 px-3 py-1.5 rounded-lg text-sm transition-colors border border-emerald-500/30">
+                        <i class="ph ph-upload-simple"></i>
+                        Upload Foto
+                        <input type="file" id="file-upload" class="hidden" accept="image/jpeg, image/png, image/webp" onchange="app.uploadProfilePhoto(event)">
+                    </label>
+
+                    <button onclick="app.deleteProfilePhoto()" id="btn-del-photo" class="hidden bg-red-500/20 hover:bg-red-500/40 text-red-300 px-3 py-1.5 rounded-lg text-sm transition-colors border border-red-500/30">
+                        <i class="ph ph-trash"></i>
+                        Hapus
+                    </button>
+                </div>
+
+                <p class="text-[10px] text-emerald-200/50">
+                    Format: JPG, PNG, WEBP. Maks: 2MB.
+                </p>
+            </div>
+
+            <form id="profile-form" onsubmit="app.saveProfile(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-emerald-100/70 mb-1">Nama Lengkap *</label>
+                    <input type="text" id="prof-name" required class="w-full bg-emerald-900/40 border border-white/10 rounded-xl px-4 py-2 focus:outline-none focus:border-emerald-400">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-emerald-100/70 mb-1">NIM *</label>
+                        <input type="text" id="prof-nim" required class="w-full bg-emerald-900/40 border border-white/10 rounded-xl px-4 py-2 focus:outline-none focus:border-emerald-400">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-emerald-100/70 mb-1">Kelas *</label>
+                        <input type="text" id="prof-class" required placeholder="Contoh: TI-2A" class="w-full bg-emerald-900/40 border border-white/10 rounded-xl px-4 py-2 focus:outline-none focus:border-emerald-400">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-emerald-100/70 mb-1">Jurusan *</label>
+                        <input type="text" id="prof-major" required class="w-full bg-emerald-900/40 border border-white/10 rounded-xl px-4 py-2 focus:outline-none focus:border-emerald-400">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-emerald-100/70 mb-1">Angkatan *</label>
+                        <input type="number" id="prof-year" min="2000" max="2100" required class="w-full bg-emerald-900/40 border border-white/10 rounded-xl px-4 py-2 focus:outline-none focus:border-emerald-400">
+                    </div>
+                </div>
+
+                <div class="pt-4 flex gap-3">
+                    <button type="button" onclick="app.closeProfileModal()" class="flex-1 px-4 py-2.5 rounded-xl border border-white/10 hover:bg-white/5 transition-colors">
+                        Batal
+                    </button>
+
+                    <button type="submit" id="prof-submit-btn" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-medium transition-all shadow-lg shadow-emerald-500/20">
+                        Simpan Profile
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL IMPORT KSM -->
+<div id="import-ksm-modal" class="fixed inset-0 z-[65] hidden opacity-0 transition-opacity duration-300">
+    <div class="absolute inset-0 bg-emerald-950/80 backdrop-blur-sm" onclick="app.closeImportKSMModal()"></div>
+
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[94%] max-w-5xl glass-card p-6 max-h-[90vh] overflow-y-auto transform scale-95 transition-transform duration-300" id="import-ksm-content">
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h3 class="text-xl font-bold">Import Jadwal dari KSM</h3>
+                <p class="text-sm text-emerald-100/60">
+                    Upload PDF KSM, cek hasil preview, lalu simpan ke menu Jadwal.
+                </p>
+            </div>
+
+            <button onclick="app.closeImportKSMModal()" class="text-emerald-200/50 hover:text-white transition-colors">
+                <i class="ph ph-x text-xl"></i>
+            </button>
+        </div>
+
+        <form id="import-ksm-form" onsubmit="app.previewImportKSM(event)" class="glass-card p-4 mb-5">
+            <label class="block text-sm font-medium text-emerald-100/70 mb-2">
+                File KSM PDF
+            </label>
+
+            <div class="flex flex-col md:flex-row gap-3">
+                <input type="file" id="import-ksm-file" accept="application/pdf" required class="w-full bg-emerald-900/40 border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-emerald-400">
+
+                <button type="submit" id="import-ksm-preview-btn" class="bg-blue-500 hover:bg-blue-600 text-white px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 transition-all whitespace-nowrap">
+                    <i class="ph ph-magnifying-glass"></i>
+                    Analisis PDF
+                </button>
+            </div>
+
+            <p id="import-ksm-status" class="text-xs text-emerald-200/50 mt-3">
+                Format yang didukung: PDF teks, maksimal 10MB.
+            </p>
+        </form>
+
+        <div id="import-ksm-preview-container" class="hidden">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+                <div>
+                    <h4 class="font-bold text-lg">Preview Hasil Import</h4>
+                    <p class="text-sm text-emerald-100/60">
+                        Cek dulu. Kalau sudah benar, klik simpan.
+                    </p>
+                </div>
+
+                <button onclick="app.saveImportedKSM()" id="import-ksm-save-btn" class="bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 transition-all">
+                    <i class="ph ph-floppy-disk"></i>
+                    Simpan ke Jadwal
+                </button>
+            </div>
+
+            <div class="glass-card overflow-x-auto">
+                <table class="w-full text-left glass-table min-w-[900px]">
+                    <thead>
+                        <tr>
+                            <th class="p-4">Mata Kuliah</th>
+                            <th class="p-4">Kelas</th>
+                            <th class="p-4">Hari</th>
+                            <th class="p-4">Jam</th>
+                            <th class="p-4">Ruangan</th>
+                            <th class="p-4">SKS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="import-ksm-table">
+                        <!-- Injected by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <script src="/web/app.js"></script>
+</body>
+</html>

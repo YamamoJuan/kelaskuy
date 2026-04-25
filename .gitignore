@@ -1,0 +1,26 @@
+schedules.db
+*.db-shm
+*.db-wal
+*.exe
+*.out
+/vendor/
+go.sum
+
+# Database local
+schedules.db
+*.db
+
+# Build output
+app
+app.exe
+
+# Debug files
+debug_ksm_extracted.txt
+
+# Upload local
+uploads/
+
+# OS/editor
+.DS_Store
+.vscode/
+.idea/
